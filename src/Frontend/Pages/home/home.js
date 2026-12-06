@@ -25,7 +25,7 @@ import { getById, getFromBackend } from '../../main.js';
         }
 */
 
-const HOME_API = "../../../Backend/Home/[home.php]"; //! [Backend]
+const HOME_API = "../../../Backend/Home/home.php"; //! [Backend]
 
 // ////////////////////////////
 

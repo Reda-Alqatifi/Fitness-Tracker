@@ -190,7 +190,7 @@ new MutationObserver(() => {
         }
 */
  
-const REPORTS_API = "../../../Backend/Reports/[reports.php]"; //! [Backend]
+const REPORTS_API = "../../../Backend/Reports/reports.php"; //! [Backend]
 
 //! get the report of the logged-in user from the backend
 async function fetchReportData(range) {
