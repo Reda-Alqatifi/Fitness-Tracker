@@ -2,17 +2,18 @@
 
 import { getById, getFromBackend } from '../../main.js';
 
+// the charts start empty, loadReport() fills them with the data from the backend
 /*For Today's Consumed vs. Burned Calories */
 const label_for_Today = ["Today's Consumed","Burned Calories"];
-const data_for_today = [2000, 500];
+const data_for_today = [0, 0];
 /*Daily Burned Calories */
-const label_for_Days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const data_for_Burned_Calories = [330,567,190,622,98,492,349];
-/*For the Steps */
-const data_steps =[30,70]
+const label_for_Days = [];
+const data_for_Burned_Calories = [];
+/*For the Steps (0 done, the whole ring is "remaining")*/
+const data_steps = [0, 1];
 /*For Weight Change Over Time*/
-const weightLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
-const weightData = [82, 81.2, 80.5, 79.8, 79];
+const weightLabels = [];
+const weightData = [];
 
 
 
@@ -173,7 +174,7 @@ new MutationObserver(() => {
 // ! reports page data (from the backend)
  
 
-const REPORTS_API = "../../../Backend/Reports/[reports.php]"; //! [Backend]
+const REPORTS_API = "../../../Backend/Reports/reports.php";
 
 //! get the report of the logged-in user from the backend
 async function fetchReportData(range) {
@@ -300,8 +301,6 @@ async function loadReport() {
 }
  
 // load again when the timeframe is changed
-
-getById("timeframeSelect").addEventListener("change", loadReport);
 
 getById("timeframeSelect").addEventListener("change", () => {
     // show the dates only for the custom period
