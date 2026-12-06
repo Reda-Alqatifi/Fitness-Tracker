@@ -73,7 +73,7 @@ popup();
 
 // ! logout popup (header)
 
-const LOGOUT_API = "../../../Backend/Registration/[logout.php]"; //! [Backend]
+const LOGOUT_API = "../../../Backend/Registration/logout.php";
 const WELCOME_PAGE = "../welcome/welcome.html";
 
 function logoutPopup() {
