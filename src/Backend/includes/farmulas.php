@@ -29,7 +29,6 @@ function get_today_day_name(): string
 }
 
 // Whole years between the birthdate and today.
-/*
 function calculate_age_in_years(string $birthdate): int
 {
     $birthdateObject = new DateTime($birthdate);
@@ -38,7 +37,6 @@ function calculate_age_in_years(string $birthdate): int
 
     return (int) $difference->y;
 }
-*/
 
 // ---------- body numbers ----------
 
@@ -53,11 +51,11 @@ function calculate_body_mass_not_rounded(float $weightInKilograms, float $height
 // BMI rounded to 1 decimal (the number we show).
 function calculate_body_mass_rounded(float $weightInKilograms, float $heightInCentimeters): float
 {
-    return round(calculate_raw_body_mass_index($weightInKilograms, $heightInCentimeters), 1);
+    return round(calculate_body_mass_not_rounded($weightInKilograms, $heightInCentimeters), 1);
 }
 
 // Estimated body fat % (Deurenberg): 1.20*BMI + 0.23*age - 10.8*sex - 5.4 (sex: male 1, female 0).
-// Pass the UNROUNDED BMI (calculate_raw_body_mass_index), so rounding does not change the result.
+// Pass the UNROUNDED BMI (calculate_body_mass_not_rounded), so rounding does not change the result.
 // Plan fix: the result is kept between 3 and 60 so a very low BMI cannot give a negative percentage.
 function calculate_body_fat_percentage(float $bodyMassIndex, int $ageInYears, string $gender): float
 {
@@ -98,10 +96,10 @@ function calculate_body_numbers(array $userProfile): array
     $heightInCentimeters = (float) $userProfile['height_cm'];
     $ageInYears = calculate_age_in_years((string) $userProfile['birthdate']);
 
-    $rawBodyMassIndex = calculate_raw_body_mass_index($weightInKilograms, $heightInCentimeters);
+    $rawBodyMassIndex = calculate_body_mass_not_rounded($weightInKilograms, $heightInCentimeters);
     $bodyFatPercentage = calculate_body_fat_percentage($rawBodyMassIndex, $ageInYears, (string) $userProfile['gender']);
     $bodyFatMass = calculate_body_fat_mass($weightInKilograms, $bodyFatPercentage);
-    $skeletalMuscleMass = calculate_skeletal_muscle_mass($weightInKilograms, $bodyFatMass);
+    $skeletalMuscleMass = calculate_muscle_mass($weightInKilograms, $bodyFatMass);
 
     return [
         'bmi'         => round($rawBodyMassIndex, 1),
@@ -152,7 +150,7 @@ function calculate_daily_calorie_target(array $userProfile): int
     $gender = (string) $userProfile['gender'];
     $ageInYears = calculate_age_in_years((string) $userProfile['birthdate']);
 
-    $basalMetabolicRate = calculate_basal_metabolic_rate($weightInKilograms, $heightInCentimeters, $ageInYears, $gender);
+    $basalMetabolicRate = calories_burned_without_doing_anything($weightInKilograms, $heightInCentimeters, $ageInYears, $gender);
     $totalDailyEnergy = $basalMetabolicRate * get_activity_factor((string) $userProfile['activity']);
 
     // Lose weight: eat less. Gain weight: eat more.

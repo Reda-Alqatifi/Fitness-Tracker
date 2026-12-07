@@ -35,14 +35,13 @@ function read_trimmed_text_from_source(array $sourceArray, string $fieldName): s
 }
 
 // Count characters (not bytes), so Arabic or emoji names count correctly.
-/*function count_text_characters(string $text): int
+function count_text_characters(string $text): int
 {
     if (function_exists('mb_strlen')) {
         return mb_strlen($text, 'UTF-8');
     }
     return strlen($text);
 }
-*/
 // Turn 70.50 into "70.5" and 100.0 into "100" for friendly messages.
 function format_number_for_message(float $number): string
 {
