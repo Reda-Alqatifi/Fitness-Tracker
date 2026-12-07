@@ -116,10 +116,62 @@ See [`docs/edits.md`](./docs/edits.md) for the full list of endpoints and change
 
 ## 5. Running Locally
 
-1. Install a local PHP + MySQL server (for example [XAMPP](https://www.apachefriends.org/)).
-2. Put the project folder inside the server's web root (for example `xampp/htdocs/`).
-3. Create the database by importing `src/Database/FT.SQL` in phpMyAdmin.
-4. Copy `src/Backend/config/config.example.php` to `src/Backend/config/config.php` and fill in your database settings. `config.php` is git-ignored, so your password is never committed.
-5. Open `http://localhost/<project-folder>/src/Frontend/Pages/welcome/welcome.html` in the browser.
+> The commands below use `C:\xampp`. If XAMPP is installed somewhere else (for example `D:\xampp`), change the path.
+>
+> Do **not** open the pages by double-clicking the HTML files (`file://`). The PHP files and the login session only work through `http://localhost`.
+
+### 5.1. Before you start (both ways)
+
+1. Install [XAMPP](https://www.apachefriends.org/) (it has PHP + MySQL/MariaDB + Apache).
+2. Open the **XAMPP Control Panel** and click **Start** next to **MySQL**.
+3. Copy `src/Backend/config/config.example.php` to `src/Backend/config/config.php` and fill in your database settings (`DB_PASSWORD` is empty by default in XAMPP). `config.php` is git-ignored, so your password is never committed.
+
+### 5.2. Way 1: using Apache
+
+1. Put the project folder inside `C:\xampp\htdocs\`.
+2. In the XAMPP Control Panel, click **Start** next to **Apache** (MySQL must be running too).
+3. Open `http://localhost/phpmyadmin` → **Import** → choose `src/Database/FT.SQL` → **Go**.
+4. Open the app:
+   ```
+   http://localhost/<project-folder>/src/Frontend/Pages/welcome/welcome.html
+   ```
+
+### 5.3. Way 2: using the terminal (no Apache, no copying)
+
+1. Open a terminal **inside the project folder** (the folder that has `src/` and `assets/`).
+2. Import the database (first time only, or after `FT.SQL` changes):
+   - **cmd:**
+     ```
+     C:\xampp\mysql\bin\mysql -u root < src\Database\FT.SQL
+     ```
+   - **PowerShell** (it does not accept `<`, so pass it to cmd):
+     ```
+     cmd /c "C:\xampp\mysql\bin\mysql -u root < src\Database\FT.SQL"
+     ```
+3. Check that the tables are there (8 tables):
+   ```
+   C:\xampp\mysql\bin\mysql -u root -e "USE fitness_tracker; SHOW TABLES;"
+   ```
+4. Start the PHP server **from the project folder** (not from `src/`, because the pages load images from `assets/`):
+   ```
+   C:\xampp\php\php -S localhost:8000
+   ```
+   Keep this terminal open, closing it stops the server.
+5. Open the app:
+   ```
+   http://localhost:8000/src/Frontend/Pages/welcome/welcome.html
+   ```
+
+> If your MySQL `root` has a password, add `-p` to the `mysql` commands (for example `mysql -u root -p -e "..."`), and type the password when asked.
+
+### 5.4. Problems
+
+| Problem | Fix |
+|---|---|
+| XAMPP: `MySQL shutdown unexpectedly` and the log says `Bind on TCP/IP port ... 3306` | Another MySQL is using port 3306 (for example the `MySQL84` Windows service). Open `services.msc`, stop it, and set its **Startup type** to **Manual**. Then start MySQL in XAMPP again. |
+| `http://localhost/phpmyadmin` does not open | Apache is not running. Start it in XAMPP, or import with the terminal (5.3). |
+| The page says `Could not connect to the database` | MySQL is not running, or `config.php` has a wrong user / password. |
+| `Unknown database 'fitness_tracker'` | The database was not imported yet. |
+| Something is wrong but no error shows | Press **F12** → **Network** → click the `.php` request → **Response**. PHP errors are written in the `php -S` terminal (Way 2) or in `C:\xampp\apache\logs\error.log` (Way 1). |
 
 > To work on the frontend only, open the HTML pages directly. They use demo data when the backend isn't available.
