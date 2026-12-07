@@ -19,8 +19,8 @@ import { getById, sendToBackend } from "../../main.js";
             { "message": "Wrong email or password" }
 */
 
-const LOGIN_API = "../../../Backend/Registration/[login.php]"; //! [Backend]
-const REGISTER_API = "../../../Backend/Registration/[register.php]"; //! [Backend]
+const LOGIN_API = "../../../Backend/Registration/login.php";
+const REGISTER_API = "../../../Backend/Registration/register.php";
 const HOME_PAGE = "../home/home.html";
 
 // Each page has only one of the two forms
