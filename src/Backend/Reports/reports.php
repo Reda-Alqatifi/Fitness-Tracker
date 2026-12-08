@@ -1,197 +1,317 @@
 <?php
 
+//! Reports page data of the logged-in user.
+//! GET reports.php?range=week|month|year|custom   (custom also needs &from=YYYY-MM-DD&to=YYYY-MM-DD)
+//! Answers with (the names reports.js reads):
+//!   status: weight, height, bmi, smm, pbf, bfm
+//!   today:  consumed, burned
+//!   steps:  today, goal
+//!   daily:  [ { date, weight, consumed, burned, steps }, ... ]  (oldest first)
+
 require __DIR__ . '/../includes/response.php';
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/../includes/helpers.php';
 require __DIR__ . '/../includes/farmulas.php';
 
-//! GET reports.php?range=week | month | year
-//! GET reports.php?range=custom&from=YYYY-MM-DD&to=YYYY-MM-DD
-//! -> the current status, today's numbers, and one row for each day that has a record (reports.js)
+//! the longest period we answer (one year, 366 for a leap year)
+const REPORT_MAXIMUM_DAYS = 366;
 
-require_request_method('GET');
+//! periods longer than this are grouped by month (so "Last Year" has 12 bars, not 365)
+const REPORT_DAYS_BEFORE_MONTHLY = 62;
 
-$userId = require_logged_in_user();
-$userProfile = load_user_profile($DBConnection, $userId);
+// ////////////////////////////
 
-$todayDate = get_today_date();
-
-//! the longest custom period (in days)
-const MAX_REPORT_DAYS = 366;
-
-// ///////////////////
-
-//! the period: $fromDate .. $toDate (both included)
-$reportRange = read_get_choice('range', 'Range', ['week', 'month', 'year', 'custom']);
-
-if ($reportRange === 'custom') {
-    $fromDate = read_get_date('from', 'From date');
-    $toDate = read_get_date('to', 'To date');
-
-    if ($fromDate > $toDate) {
-        send_json_error('The From date must be before the To date');
-    }
-    if ($toDate > $todayDate) {
-        send_json_error('The To date cannot be in the future');
-    }
-
-    $periodLength = (new DateTime($fromDate))->diff(new DateTime($toDate))->days + 1;
-    if ($periodLength > MAX_REPORT_DAYS) {
-        send_json_error('The period can be at most ' . MAX_REPORT_DAYS . ' days');
-    }
-} else {
-    // the last 7 / 30 / 365 days, today included
-    $daysBack = ['week' => 6, 'month' => 29, 'year' => 364];
-    $toDate = $todayDate;
-    $fromDate = date('Y-m-d', strtotime($todayDate . ' -' . $daysBack[$reportRange] . ' days'));
-}
-
-// ///////////////////
-
-//! small helper: run a SELECT with (user id, from, to) and return all the rows
-function select_user_rows_in_period(mysqli $databaseConnection, string $sqlQuery, int $userId, string $fromDate, string $toDate): array
+//! Number of days from $fromDate to $toDate, both included (same day = 1).
+function count_days_in_period(string $fromDate, string $toDate): int
 {
-    $selectStatement = mysqli_prepare($databaseConnection, $sqlQuery);
-    mysqli_stmt_bind_param($selectStatement, 'iss', $userId, $fromDate, $toDate);
-    mysqli_stmt_execute($selectStatement);
-    $resultRows = mysqli_fetch_all(mysqli_stmt_get_result($selectStatement), MYSQLI_ASSOC);
-    mysqli_stmt_close($selectStatement);
+    $fromObject = new DateTime($fromDate);
+    $toObject = new DateTime($toDate);
 
-    return $resultRows;
+    return (int) $fromObject->diff($toObject)->days + 1;
 }
 
-// make sure today's exercise count is saved before reading the history
-save_today_activity($DBConnection, $userId);
+//! Turn the chosen range into [fromDate, toDate] ("YYYY-MM-DD"), or stop with 400.
+//! week = the last 7 days, month = the last 30 days, year = the last 365 days (all end today).
+function get_report_period(string $range, string $todayDate): array
+{
+    if ($range === 'custom') {
+        $fromDate = read_get_date('from', 'From date');
+        $toDate = read_get_date('to', 'To date');
 
-// ///////////////////
+        if ($fromDate > $toDate) {
+            send_json_error('From date must be before To date');
+        }
+        if ($toDate > $todayDate) {
+            send_json_error('To date cannot be in the future');
+        }
+        if (count_days_in_period($fromDate, $toDate) > REPORT_MAXIMUM_DAYS) {
+            send_json_error('The period can be at most ' . REPORT_MAXIMUM_DAYS . ' days');
+        }
 
-//! 1) calories eaten on each day
-$consumedByDay = [];
-$mealRows = select_user_rows_in_period(
-    $DBConnection,
-    'SELECT meal_date AS day, SUM(calories) AS consumed FROM meals
-     WHERE user_id = ? AND meal_date BETWEEN ? AND ?
-     GROUP BY meal_date',
-    $userId, $fromDate, $toDate
-);
-foreach ($mealRows as $mealRow) {
-    $consumedByDay[$mealRow['day']] = (int) $mealRow['consumed'];
-}
-
-//! 2) steps and exercises on each day
-$activityByDay = [];
-$activityRows = select_user_rows_in_period(
-    $DBConnection,
-    'SELECT activity_date AS day, steps, exercises_count FROM daily_activity
-     WHERE user_id = ? AND activity_date BETWEEN ? AND ?',
-    $userId, $fromDate, $toDate
-);
-foreach ($activityRows as $activityRow) {
-    $activityByDay[$activityRow['day']] = [
-        'steps'           => (int) $activityRow['steps'],
-        'exercises_count' => (int) $activityRow['exercises_count'],
-    ];
-}
-
-//! 3) the weights saved in the period
-$weightByDay = [];
-$weightRows = select_user_rows_in_period(
-    $DBConnection,
-    'SELECT recorded_on AS day, weight_kg FROM weight_history
-     WHERE user_id = ? AND recorded_on BETWEEN ? AND ?',
-    $userId, $fromDate, $toDate
-);
-foreach ($weightRows as $weightRow) {
-    $weightByDay[$weightRow['day']] = (float) $weightRow['weight_kg'];
-}
-
-//! the last weight saved BEFORE the period (the weight on the first days of the period)
-$lastWeightStatement = mysqli_prepare(
-    $DBConnection,
-    'SELECT weight_kg FROM weight_history
-     WHERE user_id = ? AND recorded_on < ?
-     ORDER BY recorded_on DESC LIMIT 1'
-);
-mysqli_stmt_bind_param($lastWeightStatement, 'is', $userId, $fromDate);
-mysqli_stmt_execute($lastWeightStatement);
-$lastWeightRow = mysqli_fetch_assoc(mysqli_stmt_get_result($lastWeightStatement));
-mysqli_stmt_close($lastWeightStatement);
-
-$currentWeight = null;
-if ($lastWeightRow !== null) {
-    $currentWeight = (float) $lastWeightRow['weight_kg'];
-}
-
-// ///////////////////
-
-//! one row for each day that has a record (a meal, an activity, or a weight), oldest first
-$dailyRows = [];
-$dayDate = $fromDate;
-
-while ($dayDate <= $toDate) {
-    // the weight stays the same until a new weight is saved
-    if (isset($weightByDay[$dayDate])) {
-        $currentWeight = $weightByDay[$dayDate];
+        return [$fromDate, $toDate];
     }
 
-    $hasRecord = isset($consumedByDay[$dayDate]) || isset($activityByDay[$dayDate]) || isset($weightByDay[$dayDate]);
+    // how many days to go back (today is the last day of the period)
+    $daysBack = [
+        'week'  => 6,
+        'month' => 29,
+        'year'  => 364,
+    ];
 
-    if ($hasRecord) {
-        $daySteps = 0;
-        $dayExercises = 0;
+    $fromObject = new DateTime($todayDate);
+    $fromObject->modify('-' . $daysBack[$range] . ' days');
+
+    return [$fromObject->format('Y-m-d'), $todayDate];
+}
+
+// ////////////////////////////
+
+//! Calories eaten on each day of the period. Returns [ "YYYY-MM-DD" => int ] (days with no meals are missing).
+function load_consumed_calories_by_day(mysqli $databaseConnection, int $userId, string $fromDate, string $toDate): array
+{
+    $selectMealsStatement = mysqli_prepare(
+        $databaseConnection,
+        'SELECT meal_date, SUM(calories) AS consumed_total
+         FROM meals
+         WHERE user_id = ? AND meal_date BETWEEN ? AND ?
+         GROUP BY meal_date'
+    );
+    mysqli_stmt_bind_param($selectMealsStatement, 'iss', $userId, $fromDate, $toDate);
+    mysqli_stmt_execute($selectMealsStatement);
+    $mealsResult = mysqli_stmt_get_result($selectMealsStatement);
+
+    $consumedByDay = [];
+    while ($mealRow = mysqli_fetch_assoc($mealsResult)) {
+        $consumedByDay[$mealRow['meal_date']] = (int) $mealRow['consumed_total'];
+    }
+    mysqli_stmt_close($selectMealsStatement);
+
+    return $consumedByDay;
+}
+
+//! Steps and exercise count of each day of the period.
+//! Returns [ "YYYY-MM-DD" => ['steps' => int, 'exercises_count' => int] ] (days with no row are missing).
+function load_activity_by_day(mysqli $databaseConnection, int $userId, string $fromDate, string $toDate): array
+{
+    $selectActivityStatement = mysqli_prepare(
+        $databaseConnection,
+        'SELECT activity_date, steps, exercises_count
+         FROM daily_activity
+         WHERE user_id = ? AND activity_date BETWEEN ? AND ?'
+    );
+    mysqli_stmt_bind_param($selectActivityStatement, 'iss', $userId, $fromDate, $toDate);
+    mysqli_stmt_execute($selectActivityStatement);
+    $activityResult = mysqli_stmt_get_result($selectActivityStatement);
+
+    $activityByDay = [];
+    while ($activityRow = mysqli_fetch_assoc($activityResult)) {
+        $activityByDay[$activityRow['activity_date']] = [
+            'steps'           => (int) $activityRow['steps'],
+            'exercises_count' => (int) $activityRow['exercises_count'],
+        ];
+    }
+    mysqli_stmt_close($selectActivityStatement);
+
+    return $activityByDay;
+}
+
+//! Saved weights inside the period. Returns [ "YYYY-MM-DD" => float ] (days with no weight are missing).
+function load_weights_by_day(mysqli $databaseConnection, int $userId, string $fromDate, string $toDate): array
+{
+    $selectWeightsStatement = mysqli_prepare(
+        $databaseConnection,
+        'SELECT recorded_on, weight_kg
+         FROM weight_history
+         WHERE user_id = ? AND recorded_on BETWEEN ? AND ?'
+    );
+    mysqli_stmt_bind_param($selectWeightsStatement, 'iss', $userId, $fromDate, $toDate);
+    mysqli_stmt_execute($selectWeightsStatement);
+    $weightsResult = mysqli_stmt_get_result($selectWeightsStatement);
+
+    $weightsByDay = [];
+    while ($weightRow = mysqli_fetch_assoc($weightsResult)) {
+        // DECIMAL comes back as text
+        $weightsByDay[$weightRow['recorded_on']] = (float) $weightRow['weight_kg'];
+    }
+    mysqli_stmt_close($selectWeightsStatement);
+
+    return $weightsByDay;
+}
+
+//! The last weight saved BEFORE the period starts (so the first days are not empty), or null.
+function load_last_weight_before(mysqli $databaseConnection, int $userId, string $fromDate): ?float
+{
+    $selectWeightStatement = mysqli_prepare(
+        $databaseConnection,
+        'SELECT weight_kg
+         FROM weight_history
+         WHERE user_id = ? AND recorded_on < ?
+         ORDER BY recorded_on DESC
+         LIMIT 1'
+    );
+    mysqli_stmt_bind_param($selectWeightStatement, 'is', $userId, $fromDate);
+    mysqli_stmt_execute($selectWeightStatement);
+    $weightRow = mysqli_fetch_assoc(mysqli_stmt_get_result($selectWeightStatement));
+    mysqli_stmt_close($selectWeightStatement);
+
+    if ($weightRow === null) {
+        return null;
+    }
+
+    return (float) $weightRow['weight_kg'];
+}
+
+// ////////////////////////////
+
+//! One row for EVERY day of the period (days with no data have 0), oldest first.
+//! The weight of a day with no saved weight is the last weight before it (null if there is none yet).
+function build_daily_rows(
+    string $fromDate,
+    string $toDate,
+    array $consumedByDay,
+    array $activityByDay,
+    array $weightsByDay,
+    ?float $startingWeight
+): array {
+    $dailyRows = [];
+    $lastKnownWeight = $startingWeight;
+
+    $dayObject = new DateTime($fromDate);
+    $lastDayObject = new DateTime($toDate);
+
+    while ($dayObject <= $lastDayObject) {
+        $dayDate = $dayObject->format('Y-m-d');
+
+        if (isset($weightsByDay[$dayDate])) {
+            $lastKnownWeight = $weightsByDay[$dayDate];
+        }
+
+        $stepsCount = 0;
+        $exercisesCount = 0;
         if (isset($activityByDay[$dayDate])) {
-            $daySteps = $activityByDay[$dayDate]['steps'];
-            $dayExercises = $activityByDay[$dayDate]['exercises_count'];
+            $stepsCount = $activityByDay[$dayDate]['steps'];
+            $exercisesCount = $activityByDay[$dayDate]['exercises_count'];
+        }
+
+        $consumedCalories = 0;
+        if (isset($consumedByDay[$dayDate])) {
+            $consumedCalories = $consumedByDay[$dayDate];
         }
 
         $dailyRows[] = [
             'date'     => $dayDate,
-            'weight'   => $currentWeight ?? $userProfile['weight_kg'],
-            'consumed' => $consumedByDay[$dayDate] ?? 0,
-            'burned'   => calculate_calories_burned($dayExercises, $daySteps),
-            'steps'    => $daySteps,
+            'weight'   => $lastKnownWeight === null ? null : round($lastKnownWeight, 1),
+            'consumed' => $consumedCalories,
+            'burned'   => calculate_calories_burned($exercisesCount, $stepsCount),
+            'steps'    => $stepsCount,
         ];
+
+        $dayObject->modify('+1 day');
     }
 
-    $dayDate = date('Y-m-d', strtotime($dayDate . ' +1 day'));
+    return $dailyRows;
 }
 
-// ///////////////////
+//! Group the daily rows by month (date becomes "YYYY-MM").
+//! consumed, burned and steps are the month totals, weight is the last weight of the month.
+function group_rows_by_month(array $dailyRows): array
+{
+    $monthlyRows = [];
 
-//! today's numbers (always today, whatever the period is)
-$todayActivity = load_today_activity($DBConnection, $userId);
+    foreach ($dailyRows as $dayRow) {
+        $monthKey = substr($dayRow['date'], 0, 7);
 
-$sumTodayStatement = mysqli_prepare(
-    $DBConnection,
-    'SELECT COALESCE(SUM(calories), 0) AS consumed FROM meals WHERE user_id = ? AND meal_date = ?'
-);
-mysqli_stmt_bind_param($sumTodayStatement, 'is', $userId, $todayDate);
-mysqli_stmt_execute($sumTodayStatement);
-$todayConsumedRow = mysqli_fetch_assoc(mysqli_stmt_get_result($sumTodayStatement));
-mysqli_stmt_close($sumTodayStatement);
+        if (!isset($monthlyRows[$monthKey])) {
+            $monthlyRows[$monthKey] = [
+                'date'     => $monthKey,
+                'weight'   => null,
+                'consumed' => 0,
+                'burned'   => 0,
+                'steps'    => 0,
+            ];
+        }
 
-// ///////////////////
+        $monthlyRows[$monthKey]['consumed'] += $dayRow['consumed'];
+        $monthlyRows[$monthKey]['burned'] += $dayRow['burned'];
+        $monthlyRows[$monthKey]['steps'] += $dayRow['steps'];
 
-//! the current status card
-$bodyNumbers = calculate_body_numbers($userProfile);
+        // the rows are oldest first, so the last weight that is not null wins
+        if ($dayRow['weight'] !== null) {
+            $monthlyRows[$monthKey]['weight'] = $dayRow['weight'];
+        }
+    }
 
-send_json_response([
-    'status' => [
-        'weight' => $userProfile['weight_kg'],
-        'height' => $userProfile['height_cm'],
+    // array_values: send a JSON list, not an object with "YYYY-MM" keys
+    return array_values($monthlyRows);
+}
+
+// ////////////////////////////
+//! the request
+// ////////////////////////////
+
+require_request_method('GET');
+$userId = require_logged_in_user();
+
+$range = read_get_choice('range', 'Range', ['week', 'month', 'year', 'custom']);
+$todayDate = get_today_date();
+[$fromDate, $toDate] = get_report_period($range, $todayDate);
+
+try {
+    // stops with 401 if the account no longer exists
+    $userProfile = load_user_profile($DBConnection, $userId);
+
+    // ! current status card
+    $bodyNumbers = calculate_body_numbers($userProfile);
+    $currentStatus = [
+        'weight' => round($userProfile['weight_kg'], 1),
+        'height' => round($userProfile['height_cm'], 1),
         'bmi'    => $bodyNumbers['bmi'],
         'smm'    => $bodyNumbers['muscle_mass'],
         'pbf'    => $bodyNumbers['pbf'],
         'bfm'    => $bodyNumbers['fat_mass'],
-    ],
-    'today'  => [
-        'consumed' => (int) $todayConsumedRow['consumed'],
+    ];
+
+    // ! today (save today's exercise count first, so it is up to date)
+    save_today_activity($DBConnection, $userId);
+    $todayActivity = load_today_activity($DBConnection, $userId);
+
+    $todayConsumedByDay = load_consumed_calories_by_day($DBConnection, $userId, $todayDate, $todayDate);
+    $todayConsumed = 0;
+    if (isset($todayConsumedByDay[$todayDate])) {
+        $todayConsumed = $todayConsumedByDay[$todayDate];
+    }
+
+    $todaySummary = [
+        'consumed' => $todayConsumed,
         'burned'   => calculate_calories_burned($todayActivity['exercises_count'], $todayActivity['steps']),
-    ],
-    'steps'  => [
+    ];
+
+    $stepsSummary = [
         'today' => $todayActivity['steps'],
         'goal'  => $userProfile['steps_goal'],
-    ],
+    ];
+
+    // ! the chosen period (charts + table)
+    $dailyRows = build_daily_rows(
+        $fromDate,
+        $toDate,
+        load_consumed_calories_by_day($DBConnection, $userId, $fromDate, $toDate),
+        load_activity_by_day($DBConnection, $userId, $fromDate, $toDate),
+        load_weights_by_day($DBConnection, $userId, $fromDate, $toDate),
+        load_last_weight_before($DBConnection, $userId, $fromDate)
+    );
+
+    if (count($dailyRows) > REPORT_DAYS_BEFORE_MONTHLY) {
+        $dailyRows = group_rows_by_month($dailyRows);
+    }
+} catch (Throwable $caughtException) {
+    handle_server_error($caughtException);
+}
+
+send_json_response([
+    'status' => $currentStatus,
+    'today'  => $todaySummary,
+    'steps'  => $stepsSummary,
     'daily'  => $dailyRows,
 ]);

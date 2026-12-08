@@ -1,17 +1,19 @@
 // import '../../main.js';
+
 import { getById, getFromBackend } from '../../main.js';
 
+// the charts start empty, loadReport() fills them with the data from the backend
 /*For Today's Consumed vs. Burned Calories */
 const label_for_Today = ["Today's Consumed","Burned Calories"];
-const data_for_today = [2000, 500];
+const data_for_today = [0, 0];
 /*Daily Burned Calories */
-const label_for_Days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const data_for_Burned_Calories = [330,567,190,622,98,492,349];
-/*For the Steps */
-const data_steps =[30,70]
+const label_for_Days = [];
+const data_for_Burned_Calories = [];
+/*For the Steps (0 done, the whole ring is "remaining")*/
+const data_steps = [0, 1];
 /*For Weight Change Over Time*/
-const weightLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'];
-const weightData = [82, 81.2, 80.5, 79.8, 79];
+const weightLabels = [];
+const weightData = [];
 
 
 
@@ -163,6 +165,7 @@ const Weight_Chart = new Chart('weightCanvas', {
   }
 });
 
+
 // redraw the charts when the theme is switched
 new MutationObserver(() => {
     applyChartTheme([TodayChart, Burned_Calories_Chart, Steps_Chart, Weight_Chart]);
@@ -170,27 +173,8 @@ new MutationObserver(() => {
 
 // ! reports page data (from the backend)
  
-/*
-    Request:
-        GET reports.php?range=week | month | year
-        GET reports.php?range=custom&from=YYYY-MM-DD&to=YYYY-MM-DD
 
-    Responses:
-        200 -> success to access the data
-        401 -> not logged in (the page redirects to the login page)
-
-    Expected response (ex) from backend (200):
-        {
-            "status": { "weight": 78, "height": 175, "bmi": 25.5, "smm": 30.1, "pbf": 22.4, "bfm": 17.5 },
-            "today": { "consumed": 2000, "burned": 500 },
-            "steps": { "today": 7000, "goal": 10000 },
-            "daily": [
-                { "date": "2026-11-09", "weight": 82, "consumed": 2100, "burned": 330, "steps": 6200 }
-            ]
-        }
-*/
- 
-const REPORTS_API = "../../../Backend/Reports/reports.php"; //! [Backend]
+const REPORTS_API = "../../../Backend/Reports/reports.php";
 
 //! get the report of the logged-in user from the backend
 async function fetchReportData(range) {
@@ -210,6 +194,7 @@ async function fetchReportData(range) {
 
     //! getFromBackend() is in main.js
     return getFromBackend(`${REPORTS_API}?${query}`);
+
 }
  
 // ////////////////////////////
@@ -272,6 +257,10 @@ function renderTable(daily = []) {
     }
 }
  
+
+// ////////////////////////////
+ 
+
 //! to fill the current status card (weight, height, BMI, SMM, PBF, BFM)
 function renderStatus(status = {}) {
     const values = {
@@ -291,6 +280,7 @@ function renderStatus(status = {}) {
 
 // ////////////////////////////
 
+
 async function loadReport() {
     try {
         const data = await fetchReportData(getById("timeframeSelect").value);
@@ -299,8 +289,9 @@ async function loadReport() {
         if (!data) {
             return;
         }
- 
+
         renderStatus(data.status);
+
         renderCharts(data);
         renderTable(data.daily);
     } catch (error) {
@@ -310,6 +301,7 @@ async function loadReport() {
 }
  
 // load again when the timeframe is changed
+
 getById("timeframeSelect").addEventListener("change", () => {
     // show the dates only for the custom period
     getById("customRange").hidden = getById("timeframeSelect").value !== "custom";
@@ -317,5 +309,7 @@ getById("timeframeSelect").addEventListener("change", () => {
 });
 getById("fromDate").addEventListener("change", loadReport);
 getById("toDate").addEventListener("change", loadReport);
+
  
 loadReport();
+
