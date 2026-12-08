@@ -1,4 +1,4 @@
-import { getById, getFromBackend } from '../../main.js';
+import { getById, getFromBackend, showAccountPicture } from '../../main.js';
 
 // ! home page data (from the backend)
 
@@ -10,6 +10,7 @@ import { getById, getFromBackend } from '../../main.js';
     Expected response (ex) from backend (200):
         {
             "name": "Flan",
+            "hasPicture": false,
             "weight": 78,
             "bmi": 24.1,
             "pbf": 18,
@@ -47,6 +48,10 @@ function setText(id, value) {
 //! to fill the welcome card and the body stats
 function renderInfo(data) {
     setText("name" , data.name);
+
+    //! showAccountPicture() is in main.js (the picture, or the first letter of the name)
+    showAccountPicture(data.name, data.hasPicture);
+
     setText("weight", data.weight);
     setText("BMI", data.bmi);
     setText("PBF", data.pbf);

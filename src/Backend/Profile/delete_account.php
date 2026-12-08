@@ -4,6 +4,7 @@ require __DIR__ . '/../includes/response.php';
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/../includes/helpers.php';
+require __DIR__ . '/../includes/pictures.php';
 
 //! POST delete_account.php -> email, password, confirm-password
 //! a wrong email or password is 400 (NOT 401, because 401 sends the user to the login page)
@@ -57,6 +58,9 @@ $deleteUserStatement = mysqli_prepare($DBConnection, 'DELETE FROM users WHERE id
 mysqli_stmt_bind_param($deleteUserStatement, 'i', $userId);
 mysqli_stmt_execute($deleteUserStatement);
 mysqli_stmt_close($deleteUserStatement);
+
+//! the picture is a file (not in the database), so delete it by hand
+delete_profile_picture($userId);
 
 log_out_user();
 

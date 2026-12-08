@@ -6,8 +6,23 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![PHP](https://img.shields.io/badge/PHP-3f0452?logo=PHP&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-black?logo=MySQL&logoColor=white)
-![No Framework](https://img.shields.io/badge/framework-none-lightgrey)
 </div>
+
+## Table of Contents
+
+1. [Introduction](#1-introduction)
+   - [Roles of the members](#roles-of-the-members)
+2. [Features](#2-features)
+3. [Project Structure](#3-project-structure)
+4. [How the Frontend Talks to the Backend](#4-how-the-frontend-talks-to-the-backend)
+5. [Running Locally](#5-running-locally)
+   - [5.1. Before you start (all ways)](#51-before-you-start-all-ways)
+   - [5.2. Way 1: using the run script (easiest)](#52-way-1-using-the-run-script-easiest)
+   - [5.3. Way 2: using Apache](#53-way-2-using-apache)
+   - [5.4. Way 3: using the terminal (no Apache, no copying)](#54-way-3-using-the-terminal-no-apache-no-copying)
+   - [5.5. Problems](#55-problems)
+
+---
 
 ## 1. Introduction
 **Fitness Tracker (FT)** is a web app for tracking meals, exercises, steps, and progress reports. It is the project for the Fundamentals of Web Programming course, made by Group (1):
@@ -94,6 +109,8 @@ Fitness Tracker/
 │       └── FT.SQL
 │
 ├── .gitignore
+├── run(windows).bat                # run the app on Windows
+├── run(mac_linux).sh               # run the app on Linux / macOS
 └── README.md
 ```
 
@@ -120,13 +137,26 @@ See [`docs/edits.md`](./docs/edits.md) for the full list of endpoints and change
 >
 > Do **not** open the pages by double-clicking the HTML files (`file://`). The PHP files and the login session only work through `http://localhost`.
 
-### 5.1. Before you start (both ways)
+### 5.1. Before you start (all ways)
 
 1. Install [XAMPP](https://www.apachefriends.org/) (it has PHP + MySQL/MariaDB + Apache).
-2. Open the **XAMPP Control Panel** and click **Start** next to **MySQL**.
+2. Open the **XAMPP Control Panel** and click **Start** next to **MySQL** (only for Way 2 and Way 3, the run script in Way 1 starts it for you).
 3. Copy `src/Backend/config/config.example.php` to `src/Backend/config/config.php` and fill in your database settings (`DB_PASSWORD` is empty by default in XAMPP). `config.php` is git-ignored, so your password is never committed.
 
-### 5.2. Way 1: using Apache
+### 5.2. Way 1: using the run script (easiest)
+
+If you have the dependencies above, the run script does everything for you: it starts MySQL, imports the database (first time only), starts the PHP server on `http://localhost:8000`, and opens the welcome page.
+
+| OS | File | How to run it |
+|---|---|---|
+| **Windows** | [`run(windows).bat`](<run(windows).bat>) | Double-click it. |
+| **Linux / macOS** | [`run(mac_linux).sh`](<run(mac_linux).sh>) | Open a terminal in the project folder and run `bash "run(mac_linux).sh"`. The quotes are needed because of the `( )` in the name. |
+
+- The scripts look for XAMPP in its default folder (`C:\xampp` or `D:\xampp` on Windows, `/opt/lampp` on Linux, `/Applications/XAMPP/xamppfiles` on macOS). If yours is somewhere else, open the script and write the path in `XAMPP_DIR`.
+- On Linux / macOS, if XAMPP is not found, `run(mac_linux).sh` uses the PHP and MySQL / MariaDB installed on the system (for example with Homebrew or `apt`). Starting MySQL may ask for your password (`sudo`).
+- To stop the app: on Windows close the **FT - PHP server** window; on Linux / macOS press **Ctrl+C** in the terminal.
+
+### 5.3. Way 2: using Apache
 
 1. Put the project folder inside `C:\xampp\htdocs\`.
 2. In the XAMPP Control Panel, click **Start** next to **Apache** (MySQL must be running too).
@@ -136,7 +166,7 @@ See [`docs/edits.md`](./docs/edits.md) for the full list of endpoints and change
    http://localhost/<project-folder>/src/Frontend/Pages/welcome/welcome.html
    ```
 
-### 5.3. Way 2: using the terminal (no Apache, no copying)
+### 5.4. Way 3: using the terminal (no Apache, no copying)
 
 1. Open a terminal **inside the project folder** (the folder that has `src/` and `assets/`).
 2. Import the database (first time only, or after `FT.SQL` changes):
@@ -164,14 +194,14 @@ See [`docs/edits.md`](./docs/edits.md) for the full list of endpoints and change
 
 > If your MySQL `root` has a password, add `-p` to the `mysql` commands (for example `mysql -u root -p -e "..."`), and type the password when asked.
 
-### 5.4. Problems
+### 5.5. Problems
 
 | Problem | Fix |
 |---|---|
 | XAMPP: `MySQL shutdown unexpectedly` and the log says `Bind on TCP/IP port ... 3306` | Another MySQL is using port 3306 (for example the `MySQL84` Windows service). Open `services.msc`, stop it, and set its **Startup type** to **Manual**. Then start MySQL in XAMPP again. |
-| `http://localhost/phpmyadmin` does not open | Apache is not running. Start it in XAMPP, or import with the terminal (5.3). |
+| `http://localhost/phpmyadmin` does not open | Apache is not running. Start it in XAMPP, or import with the terminal (5.4). |
 | The page says `Could not connect to the database` | MySQL is not running, or `config.php` has a wrong user / password. |
 | `Unknown database 'fitness_tracker'` | The database was not imported yet. |
-| Something is wrong but no error shows | Press **F12** → **Network** → click the `.php` request → **Response**. PHP errors are written in the `php -S` terminal (Way 2) or in `C:\xampp\apache\logs\error.log` (Way 1). |
+| Something is wrong but no error shows | Press **F12** → **Network** → click the `.php` request → **Response**. PHP errors are written in the `php -S` terminal (Way 1 and Way 3) or in `C:\xampp\apache\logs\error.log` (Way 2). |
 
 > To work on the frontend only, open the HTML pages directly. They use demo data when the backend isn't available.

@@ -13,3 +13,6 @@ src/Backend/Backend.docx
 src/Backend/config/config.php
 
 ~$*
+
+# uploaded profile pictures (each user's own)
+src/Backend/uploads/

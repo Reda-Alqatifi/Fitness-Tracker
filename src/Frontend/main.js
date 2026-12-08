@@ -238,4 +238,43 @@ async function sendToBackend(api, formData, messageElement, { redirectOn401 = tr
 
 // ////////////////////////////
 
-export { getById, getFromBackend, sendToBackend };
+//! the account picture (home and profile pages)
+
+const PICTURE_API = "../../../Backend/Profile/picture.php";
+
+// shows the user's picture, or the first letter of the name (capital) if there is no picture
+function showAccountPicture(name, hasPicture) {
+    const picture = getById("account-picture-img");
+    const letter = getById("account-letter");
+
+    if (!picture || !letter) {
+        return;
+    }
+
+    const firstLetter = String(name || "").trim().charAt(0).toUpperCase();
+    letter.textContent = firstLetter || "FT";
+
+    if (!hasPicture) {
+        picture.hidden = true;
+        picture.removeAttribute("src");
+        letter.hidden = false;
+        return;
+    }
+
+    // show the picture only after it loads (if it fails, the letter stays)
+    picture.onload = () => {
+        picture.hidden = false;
+        letter.hidden = true;
+    };
+    picture.onerror = () => {
+        picture.hidden = true;
+        letter.hidden = false;
+    };
+
+    // "?v=" makes the browser load the new picture after a change
+    picture.src = `${PICTURE_API}?v=${Date.now()}`;
+}
+
+// ////////////////////////////
+
+export { getById, getFromBackend, sendToBackend, showAccountPicture };

@@ -70,31 +70,36 @@
     /* do not use the 'Color Palette' directly, use the 'Colors' instead */
  
     --palette-orange: rgb(255, 167, 0);
-    --palette-yellow: rgb(255, 242, 0);
     --palette-blue: rgb(0, 58, 232);
     --palette-green: rgb(0, 175, 0);
+    --palette-light-green: rgb(0, 255, 0);
+    --palette-aqua-blue: rgb(2, 147, 180);
+    --palette-aqua: rgb(3, 233, 233);
     --palette-red: rgb(198, 0, 0);
-    --palette-navy: rgb(25, 29, 38);
-    --palette-gray-light: rgb(215, 220, 229);
+    --palette-off-white: rgb(251, 251, 251);
+    --palette-gray-light: rgb(235, 235, 235);
+    --palette-gray: rgb(154, 154, 147);
+    --palette-dark-gray: rgb(24, 24, 27);
+    --palette-almost-black: rgb(15, 15, 15);
     --palette-white: white;
     --palette-black: black;
- 
-    /*! Colors */
- 
-    --color-background: var(--palette-gray-light);
 
-    --color-account-text: var(--palette-orange);
+    /*! Colors */
+
+    --color-background: var(--palette-off-white);
+
+    --color-account-text: var(--palette-green);
     --color-account-border: var(--color-account-text);
-    --color-account-background: var(--palette-navy);
- 
+    --color-account-background: var(--palette-dark-gray);
+
     --color-navbar: var(--palette-white);
-    --color-navbar-2: var(--palette-blue);
- 
+    --color-navbar-2: var(--palette-green);
+
     --color-text: var(--palette-black);
     --color-text-2: var(--palette-white);
- 
-    --color-text-hover: var(--palette-orange);
-    --color-text-hover-2: var(--palette-yellow);
+
+    --color-text-hover: var(--palette-green);
+    --color-text-hover-2: var(--palette-aqua-blue);
  
     --color-text-selected: var(--color-text-hover);
     --color-text-selected-2: var(--color-text-hover-2);
@@ -106,12 +111,12 @@
     --color-cards: var(--palette-white);
  
     --color-border: var(--palette-black);
-    --color-border-2: var(--palette-blue);
-    --color-border-3: var(--palette-orange);
- 
-    --color-graphs-1: var(--palette-orange);
-    --color-graphs-2: var(--palette-green);
-    --color-graphs-3: var(--palette-blue);
+    --color-border-2: var(--palette-aqua-blue);
+    --color-border-3: var(--palette-green);
+
+    --color-graphs-1: var(--palette-green);
+    --color-graphs-2: var(--palette-aqua-blue);
+    --color-graphs-3: var(--palette-orange);
  
     --color-button-1: var(--palette-red);
     --color-button-2: var(--palette-green);
@@ -218,22 +223,22 @@ main {
     /*! Color Palette */
     /* do not use the 'Color Palette' directly, use the 'Colors' instead */
  
-    --palette-dark-bluish-gray: rgb(35, 38, 42);
- 
     /*! Colors */
- 
-    --color-background: var(--palette-dark-bluish-gray);
- 
+
+    --color-background: var(--palette-almost-black);
+
     --color-navbar: var(--palette-black);
- 
+
     --color-text: var(--palette-white);
     --color-text-2: var(--palette-black);
- 
-    --color-cards: var(--palette-black);
- 
+
+    --color-text-hover-2: var(--palette-aqua);
+
+    --color-cards: var(--palette-dark-gray);
+
     --color-border: var(--palette-white);
- 
-    --color-button-3: var(--palette-dark-bluish-gray);
+
+    --color-button-3: var(--palette-dark-gray);
 }
 
 /* //////////////// */
@@ -263,6 +268,15 @@ main {
     display: flex;
     justify-content: center;
     align-items: center;
+
+    /* cut the picture to the circle */
+    overflow: hidden;
+}
+/* the user's picture fills the circle (without stretching) */
+#account-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 #account-picture span {
     font-family: var(--font-type-1);
