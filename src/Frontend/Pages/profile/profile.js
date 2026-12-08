@@ -39,10 +39,10 @@ import { getById, getFromBackend, sendToBackend } from "../../main.js";
             { "message": "Wrong password" }
 */
 
-const PROFILE_API = "../../../Backend/Profile/[profile.php]"; //! [Backend]
-const EDIT_API = "../../../Backend/Profile/[edit_profile.php]"; //! [Backend]
-const PASSWORD_API = "../../../Backend/Profile/[change_password.php]"; //! [Backend]
-const DELETE_API = "../../../Backend/Profile/[delete_account.php]"; //! [Backend]
+const PROFILE_API = "../../../Backend/Profile/profile.php"; //! [Backend]
+const EDIT_API = "../../../Backend/Profile/edit_profile.php"; //! [Backend]
+const PASSWORD_API = "../../../Backend/Profile/change_password.php"; //! [Backend]
+const DELETE_API = "../../../Backend/Profile/delete_account.php"; //! [Backend]
 
 const WELCOME_PAGE = "../welcome/welcome.html";
 

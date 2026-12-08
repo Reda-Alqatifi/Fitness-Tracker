@@ -37,12 +37,12 @@ import { getFromBackend, sendToBackend } from '../../main.js';
     Until the backend is ready, the custom exercises are saved in the browser (localStorage).
 */
 
-const EXERCISES_API = '../../../Backend/Exercises/[exercises.php]'; //! [Backend]
-const EXERCISE_MODE_API = '../../../Backend/Exercises/[exercise_mode.php]'; //! [Backend]
-const EXERCISE_ADD_API = '../../../Backend/Exercises/[exercise_add.php]'; //! [Backend]
-const EXERCISE_EDIT_API = '../../../Backend/Exercises/[exercise_edit.php]'; //! [Backend]
-const EXERCISE_DELETE_API = '../../../Backend/Exercises/[exercise_delete.php]'; //! [Backend]
-const STEPS_API = '../../../Backend/Exercises/[steps.php]'; //! [Backend]
+const EXERCISES_API = '../../../Backend/Exercises/exercises.php'; //! [Backend]
+const EXERCISE_MODE_API = '../../../Backend/Exercises/exercise_mode.php'; //! [Backend]
+const EXERCISE_ADD_API = '../../../Backend/Exercises/exercise_add.php'; //! [Backend]
+const EXERCISE_EDIT_API = '../../../Backend/Exercises/exercise_edit.php'; //! [Backend]
+const EXERCISE_DELETE_API = '../../../Backend/Exercises/exercise_delete.php'; //! [Backend]
+const STEPS_API = '../../../Backend/Exercises/steps.php'; //! [Backend]
 
 // The same numbers as the backend (includes/fitness.php)
 const KCAL_PER_EXERCISE = 50;
