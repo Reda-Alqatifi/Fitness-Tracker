@@ -4,6 +4,7 @@ require __DIR__ . '/../includes/response.php';
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/../includes/helpers.php';
+require __DIR__ . '/../includes/pictures.php';
 require __DIR__ . '/../includes/farmulas.php';
 
 // ////////////////////////////
@@ -111,11 +112,12 @@ try {
 }
 
 send_json_response([
-    'name'      => $userProfile['name'],
-    'weight'    => round($userProfile['weight_kg'], 1),
-    'bmi'       => $bodyNumbers['bmi'],
-    'pbf'       => $bodyNumbers['pbf'],
-    'smm'       => $bodyNumbers['muscle_mass'],
-    'exercises' => $todayExercises,
-    'calories'  => $todayCalories,
+    'name'       => $userProfile['name'],
+    'hasPicture' => find_profile_picture($userId) !== null, // the picture itself comes from Profile/picture.php
+    'weight'     => round($userProfile['weight_kg'], 1),
+    'bmi'        => $bodyNumbers['bmi'],
+    'pbf'        => $bodyNumbers['pbf'],
+    'smm'        => $bodyNumbers['muscle_mass'],
+    'exercises'  => $todayExercises,
+    'calories'   => $todayCalories,
 ]);

@@ -4,6 +4,7 @@ require __DIR__ . '/../includes/response.php';
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/auth.php';
 require __DIR__ . '/../includes/helpers.php';
+require __DIR__ . '/../includes/pictures.php';
 require __DIR__ . '/../includes/farmulas.php';
 
 //! GET profile.php -> the information of the logged-in user (profile.js)
@@ -24,4 +25,5 @@ send_json_response([
     'goal'         => $userProfile['goal'],
     'activity'     => $userProfile['activity'],
     'created'      => substr($userProfile['created_at'], 0, 10), // only "YYYY-MM-DD"
+    'hasPicture'   => find_profile_picture($userId) !== null, // the picture itself comes from picture.php
 ]);
