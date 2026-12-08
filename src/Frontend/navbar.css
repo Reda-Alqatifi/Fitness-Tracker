@@ -117,7 +117,9 @@
 
 #logout-btn {
     --color-text: var(--palette-white);
-    
+    /* red glow on hover (instead of green) */
+    --color-text-hover: var(--color-button-1);
+
     font-weight: bold;
     color: var(--color-text);
     
@@ -180,6 +182,9 @@
     cursor: pointer;
 }
 #global-header #logout-yes-btn {
+    /* red glow on hover (instead of green) */
+    --color-text-hover: var(--color-button-1);
+
     background-color: var(--color-button-1);
 }
 #global-header #logout-no-btn {

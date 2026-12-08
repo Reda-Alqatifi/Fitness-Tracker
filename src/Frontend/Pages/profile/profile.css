@@ -146,6 +146,9 @@ form {
     background-color: var(--color-button-2);
 }
 .red {
+    /* red glow on hover (instead of green) */
+    --color-text-hover: var(--color-button-1);
+
     background-color: var(--color-button-1);
 }
 .gray {
