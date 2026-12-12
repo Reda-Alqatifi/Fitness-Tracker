@@ -42,7 +42,6 @@ function count_text_characters(string $text): int
     }
     return strlen($text);
 }
-
 // Turn 70.50 into "70.5" and 100.0 into "100" for friendly messages.
 function format_number_for_message(float $number): string
 {

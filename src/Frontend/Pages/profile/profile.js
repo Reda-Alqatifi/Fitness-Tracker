@@ -1,4 +1,4 @@
-import { getById, getFromBackend, sendToBackend } from "../../main.js";
+import { getById, getFromBackend, sendToBackend, showAccountPicture } from "../../main.js";
 
 // Profile page (the data comes from the backend, the forms are sent to it)
 
@@ -18,7 +18,8 @@ import { getById, getFromBackend, sendToBackend } from "../../main.js";
             "targetWeight": 72,
             "goal": "lose",
             "activity": "moderate",
-            "created": "2026-10-07"
+            "created": "2026-10-07",
+            "hasPicture": false
         }
 
     The three forms are sent as form data (POST), so the backend can read
@@ -33,18 +34,28 @@ import { getById, getFromBackend, sendToBackend } from "../../main.js";
     Delete fields:
         email, password, confirm-password
 
+    Profile picture:
+        picture.php        (GET)  -> the picture itself (404 if there is none)
+        upload_picture.php (POST) -> picture (a file: JPG, PNG, GIF or WEBP, max 2 MB)
+        delete_picture.php (POST) -> removes the picture
+
     Responses of the forms:
         200   -> success
         other -> failed, with the reason to show it under the form (ex):
             { "message": "Wrong password" }
 */
 
-const PROFILE_API = "../../../Backend/Profile/[profile.php]"; //! [Backend]
-const EDIT_API = "../../../Backend/Profile/[edit_profile.php]"; //! [Backend]
-const PASSWORD_API = "../../../Backend/Profile/[change_password.php]"; //! [Backend]
-const DELETE_API = "../../../Backend/Profile/[delete_account.php]"; //! [Backend]
+const PROFILE_API = "../../../Backend/Profile/profile.php"; //! [Backend]
+const EDIT_API = "../../../Backend/Profile/edit_profile.php"; //! [Backend]
+const PASSWORD_API = "../../../Backend/Profile/change_password.php"; //! [Backend]
+const DELETE_API = "../../../Backend/Profile/delete_account.php"; //! [Backend]
+const UPLOAD_PICTURE_API = "../../../Backend/Profile/upload_picture.php"; //! [Backend]
+const DELETE_PICTURE_API = "../../../Backend/Profile/delete_picture.php"; //! [Backend]
 
 const WELCOME_PAGE = "../welcome/welcome.html";
+
+// The biggest picture allowed (2 MB, the same as the backend)
+const PICTURE_MAX_BYTES = 2 * 1024 * 1024;
 
 // With the "maintain" goal, the target weight can be this far (in kg) from the weight
 const MAINTAIN_RANGE = 2;
@@ -78,6 +89,14 @@ const deletePopup = getById("delete-popup");
 const deleteYesBtn = getById("delete-yes-btn");
 const deleteNoBtn = getById("delete-no-btn");
 
+const pictureInput = getById("picture-input");
+const pictureChangeBtn = getById("picture-change-btn");
+const pictureRemoveBtn = getById("picture-remove-btn");
+const pictureMessage = getById("picture-message");
+
+// The name is kept for the letter (shown when the picture is removed)
+let userName = "";
+
 // Put a value inside an element, or "--" if there is no value
 function setText(id, value) {
     if (value === undefined || value === null || value === "") {
@@ -99,6 +118,12 @@ function setValue(id, value) {
 // Fill the "My information" card
 function renderInfo(data) {
     setText("name", data.name);
+
+    userName = data.name;
+    //! showAccountPicture() is in main.js (the picture, or the first letter of the name)
+    showAccountPicture(data.name, data.hasPicture);
+    pictureRemoveBtn.hidden = !data.hasPicture;
+
     setText("gender", GENDERS[data.gender]);
     setText("age", data.age);
     setText("height", data.height);
@@ -180,6 +205,54 @@ function checkTargetWeight() {
 
     return "";
 }
+
+// Profile picture: "Change" opens the file chooser
+pictureChangeBtn.addEventListener("click", () => {
+    pictureInput.click();
+});
+
+// A picture was chosen, so upload it
+pictureInput.addEventListener("change", async () => {
+    const file = pictureInput.files[0];
+
+    // empty the input, so choosing the same file again still works
+    pictureInput.value = "";
+
+    if (!file) {
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        showError(pictureMessage, "Please choose a picture.");
+        return;
+    }
+    if (file.size > PICTURE_MAX_BYTES) {
+        showError(pictureMessage, "The picture is too big (max 2 MB).");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("picture", file);
+
+    //! sendToBackend() is in main.js
+    const saved = await sendToBackend(UPLOAD_PICTURE_API, formData, pictureMessage);
+
+    if (saved) {
+        showAccountPicture(userName, true);
+        pictureRemoveBtn.hidden = false;
+    }
+});
+
+// Remove the picture (the first letter of the name shows again)
+pictureRemoveBtn.addEventListener("click", async () => {
+    //! sendToBackend() is in main.js
+    const removed = await sendToBackend(DELETE_PICTURE_API, new FormData(), pictureMessage);
+
+    if (removed) {
+        showAccountPicture(userName, false);
+        pictureRemoveBtn.hidden = true;
+    }
+});
 
 // Edit information
 editForm.addEventListener("submit", async (event) => {

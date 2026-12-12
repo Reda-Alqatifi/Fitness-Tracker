@@ -141,6 +141,9 @@ tbody tr:hover {
 }
 
 .delete-btn {
+    /* red glow on hover (instead of green) */
+    --color-text-hover: var(--color-button-1);
+
     color: var(--palette-white);
     background-color: var(--color-button-1);
 }

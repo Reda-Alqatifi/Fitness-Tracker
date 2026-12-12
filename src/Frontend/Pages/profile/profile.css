@@ -40,8 +40,29 @@ main {
     align-items: center;
     gap: var(--space-x-large);
 }
-.info #account-picture {
+/* the picture with its buttons under it */
+.picture-box {
     flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-small);
+}
+.picture-buttons {
+    display: flex;
+    gap: var(--space-small);
+}
+.picture-buttons .btn {
+    font-size: var(--font-small);
+    padding: var(--space-x-small) var(--space-mid);
+}
+#picture-message {
+    max-width: var(--size-small);
+    text-align: center;
+}
+#picture-message:empty {
+    display: none;
 }
 .info-text {
     flex: 1;
@@ -146,6 +167,9 @@ form {
     background-color: var(--color-button-2);
 }
 .red {
+    /* red glow on hover (instead of green) */
+    --color-text-hover: var(--color-button-1);
+
     background-color: var(--color-button-1);
 }
 .gray {

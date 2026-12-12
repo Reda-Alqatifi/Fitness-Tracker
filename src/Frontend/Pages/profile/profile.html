@@ -67,8 +67,22 @@
 
         <!-- My information (filled by profile.js from the backend) -->
         <section class="card info">
-            <div id="account-picture">
-                <span>FT</span>
+            <!-- the picture, or the first letter of the name (profile.js) -->
+            <div class="picture-box">
+                <div id="account-picture">
+                    <img id="account-picture-img" alt="Profile picture" hidden/>
+                    <span id="account-letter">FT</span>
+                </div>
+
+                <!-- the file input is hidden, the "Change" button opens it -->
+                <input type="file" id="picture-input" accept="image/jpeg, image/png, image/gif, image/webp" hidden/>
+
+                <div class="picture-buttons">
+                    <button id="picture-change-btn" class="btn green" type="button">Change</button>
+                    <button id="picture-remove-btn" class="btn red" type="button" hidden>Remove</button>
+                </div>
+
+                <p id="picture-message" class="message"></p>
             </div>
 
             <div class="info-text">

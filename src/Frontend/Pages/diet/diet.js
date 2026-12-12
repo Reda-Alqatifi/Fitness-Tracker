@@ -36,11 +36,11 @@ import { getById, getFromBackend, sendToBackend } from '../../main.js';
     with the meals written in diet.html (nothing is saved).
 */
 
-const DIET_API = "../../../Backend/Diet/[diet.php]"; //! [Backend]
-const DIET_MODE_API = "../../../Backend/Diet/[diet_mode.php]"; //! [Backend]
-const MEAL_ADD_API = "../../../Backend/Diet/[meal_add.php]"; //! [Backend]
-const MEAL_EDIT_API = "../../../Backend/Diet/[meal_edit.php]"; //! [Backend]
-const MEAL_DELETE_API = "../../../Backend/Diet/[meal_delete.php]"; //! [Backend]
+const DIET_API = "../../../Backend/Diet/diet.php"; //! [Backend]
+const DIET_MODE_API = "../../../Backend/Diet/diet_mode.php"; //! [Backend]
+const MEAL_ADD_API = "../../../Backend/Diet/meal_add.php"; //! [Backend]
+const MEAL_EDIT_API = "../../../Backend/Diet/meal_edit.php"; //! [Backend]
+const MEAL_DELETE_API = "../../../Backend/Diet/meal_delete.php"; //! [Backend]
 
 // true after the diet is loaded from the backend
 let backendReady = false;

@@ -8,16 +8,8 @@
 
     /* ////////////////// */
 
-    /*! Color Palette */
-
-    --palette-aqua-blue: rgb(2, 147, 180);
-    --palette-light-green: rgb(0, 255, 0);
-    --palette-gray: rgb(154, 154, 147);
-    --palette-dark-gray: rgb(24, 24, 27);
-
      /*! Colors */
 
-    --color-background: rgb(251, 251, 251);
     --color-hover: rgba(0, 175, 0, 0.12);
     --color-desc: var(--palette-aqua-blue);
     --color-line: rgba(0, 0, 0, 0.12);
@@ -27,7 +19,7 @@
     --color-cards-2: var(--palette-dark-gray);
     --color-cards-shadow: rgba(0, 0, 0, 0.88);
     --color-footer-popup: var(--palette-aqua-blue);
-    --color-footer-popup-2: rgb(3, 233, 233);
+    --color-footer-popup-2: var(--palette-aqua);
 
     /* ////////////////// */
 
@@ -65,13 +57,8 @@
 }
 
 .darkmode {
-    /*! Color Palette */
-
-    --almost-black: rgb(15, 15, 15);
-
     /*! Colors */
 
-    --color-background: var(--almost-black);
     --color-desc: aqua;
     --color-line: rgba(255, 255, 255, 0.12);
 }
