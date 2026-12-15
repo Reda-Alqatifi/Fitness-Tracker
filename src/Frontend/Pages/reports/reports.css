@@ -54,6 +54,38 @@
     font-weight: bold;
     color: var(--color-graphs-1);
 }
+/* the meaning of BMI, SMM, PBF and BFM (the text is in data-meaning in reports.html)
+   shown on hover, and on focus for the keyboard and touch screens */
+.status-item[data-meaning] {
+    position: relative;
+}
+.status-item[data-meaning]::after {
+    content: attr(data-meaning);
+
+    position: absolute;
+    bottom: calc(100% + var(--space-small));
+    left: 0;
+    right: 0;
+    z-index: 1;
+
+    padding: var(--space-small);
+
+    font-size: calc(var(--font-small) * 0.8);
+    font-weight: bold;
+    color: var(--color-text-2);
+    background-color: var(--color-text);
+    border-radius: var(--radius-small);
+
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--transition-mid), visibility var(--transition-mid);
+    pointer-events: none;
+}
+.status-item[data-meaning]:hover::after,
+.status-item[data-meaning]:focus::after {
+    opacity: 1;
+    visibility: visible;
+}
 .status-note {
     margin: var(--space-small) 0 0;
     font-size: calc(var(--font-small) * 0.8);
@@ -114,6 +146,11 @@
     height: 100%;
     object-fit: contain;
     border-radius: var(--radius-full);
+}
+/* dark mode: the white background of the photo becomes black, and the feet stay green
+   (invert flips all the colors, hue-rotate brings the green back) */
+.darkmode .Centered_Icone img {
+    filter: invert(1) hue-rotate(180deg);
 }
 
 /* //////////////// */

@@ -20,6 +20,13 @@ const weightData = [];
 
 Chart.defaults.font.family = "'Helvetica Neue', 'Arial', sans-serif";
 
+// the shared graph colors (from global.css): green is the main color, orange is for what must be different
+const rootStyle = getComputedStyle(document.documentElement);
+const mainColor = rootStyle.getPropertyValue("--color-graphs-1").trim();
+const secondColor = rootStyle.getPropertyValue("--color-graphs-3").trim();
+// the same green but lighter (for the remaining steps and under the weight line)
+const lightMainColor = Chart.helpers.color(mainColor).alpha(0.2).rgbString();
+
 // chart text and grid colors that follow the theme (dark / light)
 function applyChartTheme(charts = []) {
     const isDark = document.body.classList.contains("darkmode");
@@ -47,7 +54,7 @@ const TodayChart = new Chart('todayCaloriesCanvas',{
         labels: label_for_Today,
         datasets: [{
             data: data_for_today,
-            backgroundColor: ['#ff7722', 'green'], 
+            backgroundColor: [mainColor, secondColor], // consumed, burned
             borderWidth: 0
 
         }]
@@ -85,7 +92,7 @@ const Burned_Calories_Chart = new Chart('dailyBurnedCanvas',{
     labels: label_for_Days,
     datasets:[{
         data: data_for_Burned_Calories,
-        backgroundColor: ['#ff7722']
+        backgroundColor: mainColor
     }]
     },
     options:{
@@ -113,7 +120,7 @@ const Steps_Chart = new Chart('stepsCanvas',{
   data: {
     datasets: [{ 
       data: data_steps, 
-      backgroundColor: ['#ff7722', '#f7d7c4'],
+      backgroundColor: [mainColor, lightMainColor],
       borderWidth: 0,
       borderRadius: [50, 50], 
       cutout: '65%'
@@ -135,12 +142,12 @@ const Weight_Chart = new Chart('weightCanvas', {
     datasets: [{
       label: 'Weight (kg)',
       data: weightData,
-      borderColor: '#ff7722', 
-      backgroundColor: 'rgba(255, 119, 34, 0.15)',
+      borderColor: mainColor,
+      backgroundColor: lightMainColor,
       borderWidth: 3, 
       fill: true, 
       pointBackgroundColor: '#ffffff', 
-      pointBorderColor: '#ff7722',
+      pointBorderColor: mainColor,
       pointBorderWidth: 2,
       pointRadius: 5,
       pointHoverRadius: 7
