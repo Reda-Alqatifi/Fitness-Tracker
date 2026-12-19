@@ -220,9 +220,6 @@ main {
 
 /* ! for the theme-switch (Dark / Light) */
 .darkmode {
-    /*! Color Palette */
-    /* do not use the 'Color Palette' directly, use the 'Colors' instead */
- 
     /*! Colors */
 
     --color-background: var(--palette-almost-black);

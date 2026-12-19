@@ -10,7 +10,7 @@ define('AUTH_HELPERS_LOADED', true);
 require_once __DIR__ . '/response.php';
 
 //! "Remember me" to keep the login for 30 days (in seconds).
-const REMEMBER_SESSION = 60 * 60 * 24 * 30;
+const REMEMBER_SESSION = 60 * 60 * 24 * 30;     // 60s * 60m * 60h * 30d
 
 // //////////////////////
 
@@ -34,11 +34,12 @@ function start_user_session(bool $rememberUser = false): void
     // to not accept session ids that the server did not create.
     ini_set('session.use_strict_mode', '1');
 
+    // cockie settings
     session_set_cookie_params([
         'lifetime' => $cookieLifetime,
         'path' => '/',
         'httponly' => true, // JavaScript cannot read the cookie
-        'samesite' => 'Lax', // basic protection against outside links oe something like
+        'samesite' => 'Lax', // basic protection against outside links or something like that
     ]);
     session_start();
 }
@@ -97,18 +98,14 @@ function log_out_user(): void
 
     //! tell the browser to delete the session cookie
     $cookieSettings = session_get_cookie_params();
-    setcookie(
-        session_name(), 
-        '', 
-        [
+    setcookie( session_name(), '', [
         'expires' => time() - 42000,
         'path' => $cookieSettings['path'],
         'domain' => $cookieSettings['domain'],
         'secure' => $cookieSettings['secure'],
         'httponly' => true,
         'samesite' => 'Lax',
-        ]
-    );
+    ]);
 
     //! Destroy the session on the server.
     session_destroy();

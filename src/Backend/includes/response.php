@@ -6,7 +6,7 @@ if (defined('RESPONSE_HELPERS_LOADED')) {
 }
 define('RESPONSE_HELPERS_LOADED', true);
 
-// Never print PHP errors or warnings into the page (they may break the JSON)
+//! Never print PHP errors or warnings into the page (they may break the JSON)
 ini_set('display_errors', '0');
 
 // ///////////////////

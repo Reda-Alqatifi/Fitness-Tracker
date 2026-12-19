@@ -33,7 +33,7 @@
 
 | Name | Frontend | Backend | Else |
 |---|---|---|---|
-| Reda Alqatifi | welcome, home pages | database, home folder, includes(auth, db, response) | SRS, project architecture |
+| Reda Alqatifi | welcome, home pages | database, home folder, includes(auth, db, response, pictures) | SRS, project architecture |
 | Hassan Almomatten | reports page | reports folder, includes(helpers, formulas) | --- |
 | Mohammed Alkhalifa | registration and profile pages | registraton, profile folders | --- |
 | Ahmed Kouzi | exercises page | exercises folder | --- |
@@ -75,15 +75,13 @@ Fitness Tracker/
 │   ├── SRS - FT (No IDs).docx / .pdf
 │   ├── GitHub.docx / .pdf
 │   ├── Notes.docx
-│   └── edits.md                    # log of the backend-integration changes
 │
 ├── src/
 │   ├── Frontend/
-│   │   ├── index.html
 │   │   ├── global.css              # shared variables and styles
 │   │   ├── navbar.css              # global header
 │   │   ├── footer.css              # global footer
-│   │   ├── main.js                 # dark mode, logout, getFromBackend(), sendToBackend()
+│   │   ├── main.js                 # dark mode, logout, getFromBackend(), sendToBackend(), showAccountPicture()
 │   │   └── Pages/
 │   │       ├── welcome/            # welcome.html, welcome.css, welcome_navbar.css, welcome.js
 │   │       ├── Forms/              # login.html, register.html, Form.css, Forms.js
@@ -97,20 +95,21 @@ Fitness Tracker/
 │   │   ├── index.php
 │   │   ├── config/
 │   │   │   └── config.example.php  # copy to config.php (git-ignored)
-│   │   ├── includes/               # db.php, auth.php, response.php, helpers.php, farmulas.php
+│   │   ├── includes/               # db.php, auth.php, response.php, helpers.php, farmulas.php, pictures.php
 │   │   ├── Registration/           # login.php, register.php, logout.php
 │   │   ├── Home/                   # home.php
 │   │   ├── Diet/                   # diet.php, diet_mode.php, meal_add.php, meal_edit.php, meal_delete.php
 │   │   ├── Exercises/              # exercises.php, exercise_mode.php, exercise_add.php, exercise_edit.php, exercise_delete.php, steps.php
 │   │   ├── Reports/                # reports.php
-│   │   └── Profile/                # profile.php, edit_profile.php, change_password.php, delete_account.php
+│   │   └── Profile/                # profile.php, edit_profile.php, change_password.php, delete_account.php, picture.php, delete_picture.php, upload_picture.php
 │   │
 │   └── Database/
 │       └── FT.SQL
 │
+├── .gitattributes
 ├── .gitignore
-├── run(windows).bat                # run the app on Windows
-├── run(mac_linux).sh               # run the app on Linux / macOS
+├── run(windows).bat                # run the site on Windows
+├── run(mac_linux).sh               # run the site on Linux / macOS
 └── README.md
 ```
 
@@ -124,10 +123,6 @@ Each page calls the PHP files using two shared functions in `main.js`:
 |---|---|
 | `getFromBackend(api)` | GET request. Returns the JSON, or `null` on 401 (and redirects to the login page). |
 | `sendToBackend(api, formData, messageElement, { redirectOn401 })` | POST request. Returns `true`/`false` and shows the backend's `message` in `messageElement`. |
-
-The API paths are written in brackets, for example `../../../Backend/Registration/[login.php]`. The brackets are removed as each PHP file is finished. Until then, the pages fall back to demo data (and `localStorage` for custom exercises), so the frontend works on its own.
-
-See [`docs/edits.md`](./docs/edits.md) for the full list of endpoints and changes.
 
 ---
 
@@ -203,5 +198,3 @@ If you have the dependencies above, the run script does everything for you: it s
 | The page says `Could not connect to the database` | MySQL is not running, or `config.php` has a wrong user / password. |
 | `Unknown database 'fitness_tracker'` | The database was not imported yet. |
 | Something is wrong but no error shows | Press **F12** → **Network** → click the `.php` request → **Response**. PHP errors are written in the `php -S` terminal (Way 1 and Way 3) or in `C:\xampp\apache\logs\error.log` (Way 2). |
-
-> To work on the frontend only, open the HTML pages directly. They use demo data when the backend isn't available.
