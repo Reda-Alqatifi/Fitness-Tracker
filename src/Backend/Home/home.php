@@ -43,9 +43,9 @@ function load_today_exercises(mysqli $databaseConnection, int $userId, string $e
     $todayExercises = [];
     while ($exerciseRow = mysqli_fetch_assoc($exercisesResult)) {
         $todayExercises[] = [
-            'name'   => $exerciseRow['name'],
-            'sets'   => (int) $exerciseRow['sets'],
-            'reps'   => (int) $exerciseRow['reps'],
+            'name' => $exerciseRow['name'],
+            'sets' => (int) $exerciseRow['sets'],
+            'reps' => (int) $exerciseRow['reps'],
             // DECIMAL comes back as text, and it is stored with 4 decimals, so send 1 decimal
             'weight' => round((float) $exerciseRow['weight_kg'], 1),
         ];
@@ -89,7 +89,7 @@ require_request_method('GET');
 $userId = require_logged_in_user();
 
 try {
-    // stops with 401 if the account no longer exists
+    //! stops with 401 if the account no longer exists
     $userProfile = load_user_profile($DBConnection, $userId);
 
     // ! body stats
@@ -104,20 +104,20 @@ try {
 
     $todayCalories = [
         'consumed' => load_today_consumed_calories($DBConnection, $userId),
-        'goal'     => calculate_daily_calorie_target($userProfile),
-        'burned'   => calculate_calories_burned($todayActivity['exercises_count'], $todayActivity['steps']),
+        'goal' => calculate_daily_calorie_target($userProfile),
+        'burned' => calculate_calories_burned($todayActivity['exercises_count'], $todayActivity['steps']),
     ];
 } catch (Throwable $caughtException) {
     handle_server_error($caughtException);
 }
 
 send_json_response([
-    'name'       => $userProfile['name'],
+    'name' => $userProfile['name'],
     'hasPicture' => find_profile_picture($userId) !== null, // the picture itself comes from Profile/picture.php
-    'weight'     => round($userProfile['weight_kg'], 1),
-    'bmi'        => $bodyNumbers['bmi'],
-    'pbf'        => $bodyNumbers['pbf'],
-    'smm'        => $bodyNumbers['muscle_mass'],
-    'exercises'  => $todayExercises,
-    'calories'   => $todayCalories,
+    'weight' => round($userProfile['weight_kg'], 1),
+    'bmi' => $bodyNumbers['bmi'],
+    'pbf' => $bodyNumbers['pbf'],
+    'smm' => $bodyNumbers['muscle_mass'],
+    'exercises' => $todayExercises,
+    'calories' => $todayCalories,
 ]);

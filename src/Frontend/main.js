@@ -166,7 +166,7 @@ sideMenu();
 
 /*
     Every page imports these two functions, so 401 and errors are handled
-    the same way everywhere (see section 4 of src/Backend/Backend.md).
+    the same way everywhere
 */
 
 const LOGIN_PAGE = "../Forms/login.html";
@@ -242,7 +242,7 @@ async function sendToBackend(api, formData, messageElement, { redirectOn401 = tr
 
 const PICTURE_API = "../../../Backend/Profile/picture.php";
 
-// shows the user's picture, or the first letter of the name (capital) if there is no picture
+//! shows the user's picture, or the first letter of the name if there is no picture
 function showAccountPicture(name, hasPicture) {
     const picture = getById("account-picture-img");
     const letter = getById("account-letter");
