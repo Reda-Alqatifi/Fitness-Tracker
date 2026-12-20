@@ -332,7 +332,9 @@ function editMeal(type, index) {
         return;
     }
 
-    editingMeal = { type, index };
+    // keep the meal itself (not its row number), because the rows change
+    // when another meal is deleted or the meals are loaded again
+    editingMeal = { type, meal };
 
     getById("meal-name").value = meal.name;
     getById("protein").value = meal.protein;
@@ -367,21 +369,32 @@ async function deleteMeal(type, index) {
         return;
     }
 
+    const deletedMeal = meals[index];
+
     // delete it from the database, then load the meals again
     if (backendReady) {
         const formData = new FormData();
-        formData.append("id", meals[index].id);
+        formData.append("id", deletedMeal.id);
 
         //! sendToBackend() is in main.js
         if (await sendToBackend(MEAL_DELETE_API, formData, mealMessage)) {
+            clearFormIfEditing(deletedMeal);
             await loadDiet();
         }
         return;
     }
 
     meals.splice(index, 1);
+    clearFormIfEditing(deletedMeal);
 
     renderDiet();
+}
+
+// if the deleted meal was open in the form, empty the form
+function clearFormIfEditing(deletedMeal) {
+    if (editingMeal && editingMeal.meal === deletedMeal) {
+        clearMealForm();
+    }
 }
 
 // ////////////////////////////
@@ -470,11 +483,7 @@ mealForm.addEventListener("submit", async (event) => {
         let api = MEAL_ADD_API;
 
         if (editingMeal) {
-            const meals = editingMeal.type === "recommended"
-                ? recommendedMeals
-                : customMeals;
-
-            formData.append("id", meals[editingMeal.index].id);
+            formData.append("id", editingMeal.meal.id);
             api = MEAL_EDIT_API;
         }
 
@@ -483,10 +492,14 @@ mealForm.addEventListener("submit", async (event) => {
         //! sendToBackend() is in main.js
         if (await sendToBackend(api, formData, mealMessage)) {
             clearMealForm();
-            await loadDiet();
 
             if (isNew) {
+                // new meals are in Custom Diet, so show it and save the mode
+                // (saveMode() also loads the meals again)
                 showDiet("custom");
+                await saveMode("custom");
+            } else {
+                await loadDiet();
             }
         }
         return;
@@ -498,7 +511,11 @@ mealForm.addEventListener("submit", async (event) => {
             ? recommendedMeals
             : customMeals;
 
-        meals[editingMeal.index] = meal;
+        const index = meals.indexOf(editingMeal.meal);
+
+        if (index !== -1) {
+            meals[index] = meal;
+        }
     } else {
         // new meals are added to Custom Diet
         customMeals.push(meal);
