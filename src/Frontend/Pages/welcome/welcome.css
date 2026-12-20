@@ -372,32 +372,6 @@ body {
 
 /* //////////////////////// */
 
-/* ! Footer */
-
-#global-footer {
-    box-shadow: none;
-}
-#global-footer #members-btn:hover {
-    color: var(--color-button-2);
-}
-#global-footer #members-popup {
-    border-color: var(--color-footer-popup-2);
-}
-#global-footer #members-close-btn:hover {
-    color: var(--color-footer-popup);
-}
-#global-footer img:hover {
-    filter:
-        drop-shadow(1px 0 0 var(--color-footer-popup))
-        drop-shadow(-1px 0 0 var(--color-footer-popup))
-        drop-shadow(0 1px 0 var(--color-footer-popup))
-        drop-shadow(0 -1px 0 var(--color-footer-popup));
-
-    transition: var(--transition-fast);
-}
-
-/* //////////////////////// */
-
 /* ! smaller screens */
 
 /* tablets */
